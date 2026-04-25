@@ -1,0 +1,881 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Triathlon · Nyon 2026</title>
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=JetBrains+Mono:wght@300;400;500&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#0f0f0f;--surface:#181818;--surface2:#1e1e1e;--border:#2a2a2a;
+  --text:#f0ece4;--muted:#5a5a5a;--muted2:#444;
+  --swim:#38bdf8;--bike:#4ade80;--run:#fb923c;--brick:#c084fc;
+  --race:#f43f5e;--gold:#f59e0b;--ok:#22c55e;--warn:#f59e0b;--bad:#ef4444;
+  --comp:#a78bfa; /* compensation purple */
+}
+*{margin:0;padding:0;box-sizing:border-box;}
+body{background:var(--bg);color:var(--text);font-family:'Syne',sans-serif;min-height:100vh;}
+
+/* LOGIN */
+#login-screen{display:flex;align-items:center;justify-content:center;min-height:100vh;flex-direction:column;gap:28px;}
+.login-logo{font-size:34px;font-weight:800;letter-spacing:-.02em;}.login-logo span{color:var(--race);}
+.login-sub{font-family:'JetBrains Mono',monospace;font-size:11px;color:var(--muted);letter-spacing:.12em;text-align:center;line-height:2;}
+.login-box{background:var(--surface);border:1px solid var(--border);border-radius:10px;padding:32px 36px;width:340px;display:flex;flex-direction:column;gap:14px;}
+.login-box label{font-family:'JetBrains Mono',monospace;font-size:10px;color:var(--muted);letter-spacing:.08em;}
+.login-box input{width:100%;background:var(--bg);border:1px solid var(--border);color:var(--text);border-radius:4px;padding:10px 13px;font-family:'JetBrains Mono',monospace;font-size:14px;outline:none;letter-spacing:.12em;transition:border-color .15s;}
+.login-box input:focus{border-color:#555;}
+.login-btn{background:var(--text);color:var(--bg);border:none;border-radius:4px;padding:11px;font-family:'Syne',sans-serif;font-size:14px;font-weight:700;cursor:pointer;transition:opacity .15s;margin-top:4px;}
+.login-btn:hover{opacity:.85;}
+.login-error{font-family:'JetBrains Mono',monospace;font-size:11px;color:var(--bad);text-align:center;display:none;}
+.login-error.visible{display:block;}
+
+/* APP */
+#app{display:none;}
+
+/* HEADER */
+header{padding:16px 28px;border-bottom:1px solid var(--border);display:flex;align-items:center;gap:16px;position:sticky;top:0;z-index:200;background:rgba(15,15,15,.97);backdrop-filter:blur(16px);}
+.logo{font-size:18px;font-weight:800;letter-spacing:-.02em;}.logo span{color:var(--race);}
+.race-badge{font-family:'JetBrains Mono',monospace;font-size:10px;background:var(--race);color:#fff;padding:3px 9px;border-radius:2px;letter-spacing:.1em;}
+.header-right{margin-left:auto;display:flex;align-items:center;gap:18px;}
+.countdown{font-family:'JetBrains Mono',monospace;font-size:11px;color:var(--muted);}
+.countdown strong{color:var(--race);font-size:19px;font-family:'Syne',sans-serif;font-weight:800;}
+.overall-pct{display:flex;flex-direction:column;align-items:flex-end;font-family:'JetBrains Mono',monospace;font-size:9px;color:var(--muted);}
+.overall-pct strong{font-size:17px;font-family:'Syne',sans-serif;font-weight:800;color:var(--ok);}
+.logout-btn{font-family:'JetBrains Mono',monospace;font-size:9px;color:var(--muted);background:none;border:1px solid var(--border);padding:5px 9px;border-radius:3px;cursor:pointer;}
+.logout-btn:hover{color:var(--text);border-color:#555;}
+
+/* NAV */
+.top-nav{display:flex;gap:2px;padding:10px 28px;border-bottom:1px solid var(--border);overflow-x:auto;}
+.nav-btn{font-family:'JetBrains Mono',monospace;font-size:10px;letter-spacing:.07em;padding:6px 13px;border:1px solid var(--border);background:transparent;color:var(--muted);cursor:pointer;border-radius:3px;transition:all .15s;white-space:nowrap;}
+.nav-btn:hover{border-color:#555;color:var(--text);}
+.nav-btn.active{background:var(--text);color:var(--bg);border-color:var(--text);}
+
+/* LEGEND */
+.legend{display:flex;gap:12px;padding:8px 28px;border-bottom:1px solid var(--border);flex-wrap:wrap;align-items:center;}
+.leg{display:flex;align-items:center;gap:5px;font-family:'JetBrains Mono',monospace;font-size:9px;color:var(--muted);}
+.leg-dot{width:7px;height:7px;border-radius:50%;flex-shrink:0;}
+.verein-badge{font-family:'JetBrains Mono',monospace;font-size:9px;background:rgba(255,255,255,.05);border:1px solid var(--border);padding:2px 8px;border-radius:20px;color:var(--muted);}
+
+/* COMPENSATION BANNER */
+.comp-banner{margin:12px 28px;background:rgba(167,139,250,.08);border:1px solid rgba(167,139,250,.25);border-radius:6px;padding:10px 16px;font-family:'JetBrains Mono',monospace;font-size:10px;color:var(--comp);display:none;line-height:1.7;}
+.comp-banner.visible{display:block;}
+.comp-banner strong{font-family:'Syne',sans-serif;font-size:12px;display:block;margin-bottom:3px;}
+
+/* MAIN */
+main{padding:16px 28px 80px;}
+
+/* TARGETS */
+.targets-strip{display:grid;grid-template-columns:repeat(3,1fr);gap:9px;margin-bottom:20px;}
+.target-card{background:var(--surface);border:1px solid var(--border);border-radius:6px;padding:12px 15px;display:flex;gap:10px;align-items:center;}
+.t-icon{font-size:19px;}.t-label{font-family:'JetBrains Mono',monospace;font-size:9px;color:var(--muted);letter-spacing:.1em;margin-bottom:2px;}
+.t-val{font-size:17px;font-weight:800;letter-spacing:-.02em;line-height:1;}
+.t-sub{font-family:'JetBrains Mono',monospace;font-size:9px;color:var(--muted);margin-top:2px;}
+
+/* PHASE */
+.phase-section{display:none;}.phase-section.visible{display:block;}
+.phase-title-bar{display:flex;align-items:baseline;gap:12px;margin-bottom:12px;padding-bottom:10px;border-bottom:1px solid var(--border);}
+.ph-num{font-size:42px;font-weight:800;line-height:1;color:#222;letter-spacing:-.04em;}
+.ph-name{font-size:19px;font-weight:700;letter-spacing:-.01em;}
+.ph-dates{font-family:'JetBrains Mono',monospace;font-size:10px;color:var(--muted);margin-left:auto;}
+.ph-desc{font-size:12px;color:var(--muted);margin-bottom:14px;max-width:640px;line-height:1.6;}
+
+/* WEEK CARD */
+.week-grid{display:flex;flex-direction:column;gap:8px;}
+.week-card{background:var(--surface);border:1px solid var(--border);border-radius:6px;overflow:hidden;transition:border-color .15s;}
+.week-card:hover{border-color:#383838;}
+.week-card.entlastung{border-left:3px solid var(--gold);}
+.week-card.raceweek{border-left:3px solid var(--race);background:#170d0d;}
+.week-card.future-adjusted{border-left:3px solid var(--comp);}
+
+.week-header{display:flex;align-items:center;gap:12px;padding:9px 15px;border-bottom:1px solid transparent;cursor:pointer;user-select:none;}
+.week-card.open .week-header{border-bottom-color:var(--border);}
+.wh-num{font-size:23px;font-weight:800;line-height:1;color:#2a2a2a;width:28px;flex-shrink:0;}
+.week-card.entlastung .wh-num{color:var(--gold);}
+.week-card.raceweek .wh-num{color:var(--race);}
+.week-card.future-adjusted .wh-num{color:var(--comp);}
+.wh-meta{flex:1;}
+.wh-dates{font-family:'JetBrains Mono',monospace;font-size:9px;color:var(--muted);}
+.wh-type{font-size:11px;font-weight:700;letter-spacing:.03em;margin-top:1px;}
+.wh-pills{display:flex;gap:4px;flex-wrap:wrap;}
+.mini-pill{font-family:'JetBrains Mono',monospace;font-size:9px;padding:2px 6px;border-radius:20px;letter-spacing:.05em;}
+.wh-progress{display:flex;flex-direction:column;align-items:flex-end;gap:3px;min-width:66px;}
+.wh-pct{font-family:'JetBrains Mono',monospace;font-size:11px;font-weight:500;}
+.wh-bar{width:66px;height:3px;background:#2a2a2a;border-radius:2px;overflow:hidden;}
+.wh-bar-fill{height:100%;border-radius:2px;transition:width .3s;}
+.toggle-icon{font-size:10px;color:var(--muted);transition:transform .2s;flex-shrink:0;}
+.week-card.open .toggle-icon{transform:rotate(180deg);}
+
+/* DAY GRID */
+.week-body{display:none;padding:11px 15px;gap:6px;grid-template-columns:repeat(7,1fr);}
+.week-card.open .week-body{display:grid;}
+.day-col{display:flex;flex-direction:column;gap:4px;}
+.day-label{font-family:'JetBrains Mono',monospace;font-size:8px;letter-spacing:.12em;color:var(--muted);text-transform:uppercase;text-align:center;}
+.day-time{font-family:'JetBrains Mono',monospace;font-size:7px;color:#383838;text-align:center;margin-top:-2px;min-height:10px;}
+
+/* SESSION CARD */
+.sc{border-radius:4px;padding:7px 8px;border-left:3px solid transparent;min-height:50px;position:relative;cursor:pointer;transition:opacity .15s;}
+.sc:hover{opacity:.82;}
+.sc.nc{cursor:default;} /* not clickable */
+.sc-type{font-family:'JetBrains Mono',monospace;font-size:7px;letter-spacing:.1em;margin-bottom:2px;opacity:.55;}
+.sc-main{font-size:9.5px;font-weight:700;line-height:1.3;}
+.sc-detail{font-family:'JetBrains Mono',monospace;font-size:7.5px;color:rgba(255,255,255,.3);margin-top:3px;line-height:1.4;}
+.sc-verein-tag{font-family:'JetBrains Mono',monospace;font-size:7px;color:rgba(255,255,255,.4);margin-top:2px;background:rgba(255,255,255,.05);padding:1px 5px;border-radius:3px;display:inline-block;}
+.sc-comp-tag{font-family:'JetBrains Mono',monospace;font-size:7px;color:var(--comp);margin-top:2px;background:rgba(167,139,250,.1);padding:1px 5px;border-radius:3px;display:inline-block;}
+
+.sc-swim{background:rgba(56,189,248,.08);border-color:var(--swim);}
+.sc-bike{background:rgba(74,222,128,.08);border-color:var(--bike);}
+.sc-run{background:rgba(251,146,60,.08);border-color:var(--run);}
+.sc-brick{background:rgba(192,132,252,.08);border-color:var(--brick);}
+.sc-rest{background:rgba(50,50,50,.25);border-color:#252525;cursor:default;min-height:36px;}
+.sc-race{background:rgba(244,63,94,.12);border-color:var(--race);}
+.sc-easy{background:rgba(90,90,90,.07);border-color:#333;cursor:default;}
+.sc-rest .sc-main{opacity:.22;font-style:italic;font-weight:400;}
+.sc-race .sc-main{color:var(--race);}
+/* compensation session */
+.sc-compensated{border-style:dashed !important;opacity:.9;}
+.sc-compensated::before{content:'▲';position:absolute;bottom:4px;right:5px;font-size:8px;color:var(--comp);}
+
+.sc-log-badge{position:absolute;top:4px;right:5px;font-family:'JetBrains Mono',monospace;font-size:8px;font-weight:500;border-radius:20px;padding:1px 5px;}
+.badge-ok{background:rgba(34,197,94,.18);color:var(--ok);}
+.badge-warn{background:rgba(245,158,11,.18);color:var(--warn);}
+.badge-bad{background:rgba(239,68,68,.18);color:var(--bad);}
+
+/* MODAL */
+.modal-overlay{display:none;position:fixed;inset:0;z-index:500;background:rgba(0,0,0,.8);backdrop-filter:blur(8px);align-items:center;justify-content:center;}
+.modal-overlay.open{display:flex;}
+.modal{background:var(--surface);border:1px solid var(--border);border-radius:10px;padding:24px 28px;width:430px;max-width:96vw;position:relative;animation:mIn .18s ease;}
+@keyframes mIn{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
+.modal-close{position:absolute;top:13px;right:15px;background:none;border:none;color:var(--muted);font-size:16px;cursor:pointer;}
+.modal-close:hover{color:var(--text);}
+.modal h3{font-size:15px;font-weight:700;margin-bottom:3px;}
+.modal-soll{font-family:'JetBrains Mono',monospace;font-size:10px;color:var(--muted);margin-bottom:16px;padding-bottom:13px;border-bottom:1px solid var(--border);line-height:1.9;}
+.modal-comp-info{font-family:'JetBrains Mono',monospace;font-size:10px;color:var(--comp);background:rgba(167,139,250,.08);border:1px solid rgba(167,139,250,.2);border-radius:4px;padding:8px 11px;margin-bottom:12px;line-height:1.7;display:none;}
+.modal-comp-info.visible{display:block;}
+.modal label{display:block;font-family:'JetBrains Mono',monospace;font-size:9px;color:var(--muted);letter-spacing:.08em;margin-bottom:5px;margin-top:12px;}
+.modal input,.modal select,.modal textarea{width:100%;background:var(--bg);border:1px solid var(--border);color:var(--text);border-radius:4px;padding:8px 11px;font-family:'JetBrains Mono',monospace;font-size:12px;outline:none;transition:border-color .15s;}
+.modal input:focus,.modal select:focus,.modal textarea:focus{border-color:#555;}
+.modal textarea{resize:vertical;min-height:52px;}
+.modal select option{background:#1a1a1a;}
+.modal-result{margin-top:14px;padding:12px 14px;border-radius:6px;font-family:'JetBrains Mono',monospace;font-size:11px;display:none;}
+.modal-result.ok{background:rgba(34,197,94,.1);border:1px solid rgba(34,197,94,.3);}
+.modal-result.warn{background:rgba(245,158,11,.1);border:1px solid rgba(245,158,11,.3);}
+.modal-result.bad{background:rgba(239,68,68,.1);border:1px solid rgba(239,68,68,.3);}
+.modal-result .pct{font-size:24px;font-weight:800;font-family:'Syne',sans-serif;}
+.modal-result .comp-note{font-size:10px;color:var(--comp);margin-top:6px;padding-top:6px;border-top:1px solid rgba(167,139,250,.2);display:none;}
+.modal-result .comp-note.visible{display:block;}
+.modal-actions{display:flex;gap:8px;margin-top:16px;}
+.btn-primary{flex:1;background:var(--text);color:var(--bg);border:none;border-radius:4px;padding:10px;font-family:'Syne',sans-serif;font-size:13px;font-weight:700;cursor:pointer;transition:opacity .15s;}
+.btn-primary:hover{opacity:.85;}
+.btn-danger{background:rgba(239,68,68,.1);color:var(--bad);border:1px solid rgba(239,68,68,.22);border-radius:4px;padding:10px 12px;font-family:'Syne',sans-serif;font-size:12px;font-weight:600;cursor:pointer;display:none;}
+.btn-danger.visible{display:block;}
+.btn-danger:hover{opacity:.75;}
+
+/* STATS */
+#tab-stats{display:none;padding:18px 28px 80px;}
+#tab-stats.visible{display:block;}
+.stats-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:9px;margin-bottom:20px;}
+.stat-card{background:var(--surface);border:1px solid var(--border);border-radius:6px;padding:14px 15px;}
+.stat-label{font-family:'JetBrains Mono',monospace;font-size:9px;color:var(--muted);letter-spacing:.1em;margin-bottom:5px;}
+.stat-val{font-size:24px;font-weight:800;letter-spacing:-.02em;}
+.stat-sub{font-family:'JetBrains Mono',monospace;font-size:9px;color:var(--muted);margin-top:2px;}
+.disc-bars{display:grid;grid-template-columns:repeat(3,1fr);gap:9px;margin-bottom:10px;}
+.disc-bar-card{background:var(--surface);border:1px solid var(--border);border-radius:6px;padding:14px 15px;}
+.disc-bar-label{font-family:'JetBrains Mono',monospace;font-size:9px;color:var(--muted);margin-bottom:8px;display:flex;justify-content:space-between;}
+.big-bar{height:6px;background:#2a2a2a;border-radius:4px;overflow:hidden;margin-bottom:5px;}
+.big-bar-fill{height:100%;border-radius:4px;transition:width .4s;}
+.disc-bar-nums{font-family:'JetBrains Mono',monospace;font-size:9px;color:var(--muted);display:flex;justify-content:space-between;}
+.weekly-chart{background:var(--surface);border:1px solid var(--border);border-radius:6px;padding:16px 15px;}
+.chart-title{font-family:'JetBrains Mono',monospace;font-size:9px;color:var(--muted);letter-spacing:.1em;margin-bottom:11px;}
+.chart-bars{display:flex;gap:4px;align-items:flex-end;height:75px;}
+.chart-col{display:flex;flex-direction:column;align-items:center;gap:3px;flex:1;}
+.chart-bar-wrap{flex:1;width:100%;display:flex;flex-direction:column;justify-content:flex-end;}
+.chart-bar{border-radius:2px 2px 0 0;min-height:2px;transition:height .4s;}
+.chart-label{font-family:'JetBrains Mono',monospace;font-size:8px;color:var(--muted);}
+
+/* COMP LEGEND */
+.comp-legend{font-family:'JetBrains Mono',monospace;font-size:9px;color:var(--comp);display:flex;align-items:center;gap:5px;}
+
+@media(max-width:700px){
+  .week-body{grid-template-columns:repeat(4,1fr);}
+  .targets-strip{grid-template-columns:1fr;}
+  .stats-grid{grid-template-columns:repeat(2,1fr);}
+  .disc-bars{grid-template-columns:1fr;}
+  header{flex-wrap:wrap;gap:8px;}
+}
+</style>
+</head>
+<body>
+
+<!-- LOGIN -->
+<div id="login-screen">
+  <div class="login-logo">TRI<span>·</span>NYON</div>
+  <div class="login-sub">PERSÖNLICHER TRAININGSPLAN<br>09. AUGUST 2026 · NYON</div>
+  <div class="login-box">
+    <label>PASSWORT</label>
+    <input type="password" id="pw-input" placeholder="••••••••" onkeydown="if(event.key==='Enter')checkPw()">
+    <button class="login-btn" onclick="checkPw()">Einloggen</button>
+    <div class="login-error" id="pw-error">Falsches Passwort.</div>
+  </div>
+</div>
+
+<!-- APP -->
+<div id="app">
+
+<header>
+  <div class="logo">TRI<span>·</span>NYON</div>
+  <div class="race-badge">09. AUG 2026</div>
+  <div class="header-right">
+    <div class="overall-pct">
+      <span>TRAININGSERFÜLLUNG</span>
+      <strong id="overall-pct-val">—</strong>
+    </div>
+    <div class="countdown">Noch <strong id="daycount">—</strong> Tage</div>
+    <button class="logout-btn" onclick="logout()">Abmelden</button>
+  </div>
+</header>
+
+<div class="top-nav">
+  <button class="nav-btn active" onclick="switchTab('plan','all',this)">Alle Wochen</button>
+  <button class="nav-btn" onclick="switchTab('plan','p1',this)">Phase 1</button>
+  <button class="nav-btn" onclick="switchTab('plan','p2',this)">Phase 2</button>
+  <button class="nav-btn" onclick="switchTab('plan','p3',this)">Phase 3</button>
+  <button class="nav-btn" onclick="switchTab('plan','p4',this)">Rennwoche</button>
+  <button class="nav-btn" onclick="switchTab('stats','all',this)">📊 Auswertung</button>
+</div>
+
+<div class="legend">
+  <div class="leg"><div class="leg-dot" style="background:var(--swim)"></div>Schwimmen</div>
+  <div class="leg"><div class="leg-dot" style="background:var(--bike)"></div>Rad</div>
+  <div class="leg"><div class="leg-dot" style="background:var(--run)"></div>Laufen</div>
+  <div class="leg"><div class="leg-dot" style="background:var(--brick)"></div>Brick</div>
+  <div class="leg"><div class="leg-dot" style="background:var(--gold)"></div>Entlastung</div>
+  <div class="comp-legend"><span style="font-size:10px">▲</span>Kompensation</div>
+  <span class="verein-badge">🏊 Mi 20:00 · 🏃 Di 18:45 Verein</span>
+  <div style="margin-left:auto;font-family:'JetBrains Mono',monospace;font-size:9px;color:var(--muted)">Einheit anklicken → Ist-Wert eintragen</div>
+</div>
+
+<div class="comp-banner" id="comp-banner">
+  <strong>⚡ Automatische Plananpassung aktiv</strong>
+  <span id="comp-banner-text"></span>
+</div>
+
+<main id="tab-plan">
+  <div class="targets-strip">
+    <div class="target-card"><div class="t-icon">🏊</div><div><div class="t-label">SCHWIMMEN · 1.500 M</div><div class="t-val" style="color:var(--swim)">&lt; 30 Min</div><div class="t-sub">≈ 2:00 / 100 m</div></div></div>
+    <div class="target-card"><div class="t-icon">🚴</div><div><div class="t-label">RAD · 40 KM</div><div class="t-val" style="color:var(--bike)">35 km/h</div><div class="t-sub">≈ 69 Min Zielzeit</div></div></div>
+    <div class="target-card"><div class="t-icon">🏃</div><div><div class="t-label">LAUFEN · 10 KM</div><div class="t-val" style="color:var(--run)">4:30 / km</div><div class="t-sub">≈ 45 Min Zielzeit</div></div></div>
+  </div>
+  <div class="phase-section visible" id="p1">
+    <div class="phase-title-bar"><div class="ph-num">01</div><div class="ph-name">GRUNDLAGE</div><div class="ph-dates">5. Mai – 31. Mai · Wo. 1–4</div></div>
+    <p class="ph-desc">Aerobe Basis legen. Di = Vereinslauf 18:45–20:00. Mi = Vereinsschwimmen 20:00–20:45. Lange Einheiten Sa/So. ~6–7.5h/Woche.</p>
+    <div class="week-grid" id="grid-p1"></div>
+  </div>
+  <div class="phase-section" id="p2">
+    <div class="phase-title-bar"><div class="ph-num">02</div><div class="ph-name">INTENSITÄT</div><div class="ph-dates">1. Jun – 5. Jul · Wo. 5–9</div></div>
+    <p class="ph-desc">Tempo einführen. Vereinstrainings als Qualitätseinheiten. Brick und langer Lauf am Wochenende. ~7.5–8.5h/Woche.</p>
+    <div class="week-grid" id="grid-p2"></div>
+  </div>
+  <div class="phase-section" id="p3">
+    <div class="phase-title-bar"><div class="ph-num">03</div><div class="ph-name">WETTKAMPFSPEZIFISCH</div><div class="ph-dates">6. Jul – 2. Aug · Wo. 10–13</div></div>
+    <p class="ph-desc">Race-Pace-Training. Vollsimulation Woche 11 (Sa). Open Water mit Neopren. Tapering ab Woche 13.</p>
+    <div class="week-grid" id="grid-p3"></div>
+  </div>
+  <div class="phase-section" id="p4">
+    <div class="phase-title-bar"><div class="ph-num" style="color:var(--race)">14</div><div class="ph-name" style="color:var(--race)">RENNWOCHE</div><div class="ph-dates">3.–9. August</div></div>
+    <p class="ph-desc">Energie sparen. Kurze Aktivierung. Anreise Freitag nach Nyon. Früh schlafen.</p>
+    <div class="week-grid" id="grid-p4"></div>
+  </div>
+</main>
+
+<div id="tab-stats">
+  <div class="stats-grid">
+    <div class="stat-card"><div class="stat-label">EINHEITEN ABSOLVIERT</div><div class="stat-val" id="stat-done">0</div><div class="stat-sub">von <span id="stat-total">0</span> geplant</div></div>
+    <div class="stat-card"><div class="stat-label">Ø ERFÜLLUNG</div><div class="stat-val" id="stat-avg">—</div><div class="stat-sub">alle Einheiten</div></div>
+    <div class="stat-card"><div class="stat-label">KOMPENSIERT</div><div class="stat-val" style="color:var(--comp)" id="stat-comp">0</div><div class="stat-sub">Einheiten angepasst</div></div>
+    <div class="stat-card"><div class="stat-label">BESTE EINHEIT</div><div class="stat-val" style="color:var(--ok)" id="stat-best">—</div><div class="stat-sub" id="stat-best-label">—</div></div>
+  </div>
+  <div class="disc-bars">
+    <div class="disc-bar-card"><div class="disc-bar-label"><span>🏊 SCHWIMMEN</span><span id="disc-swim-pct">—</span></div><div class="big-bar"><div class="big-bar-fill" id="disc-swim-bar" style="background:var(--swim);width:0%"></div></div><div class="disc-bar-nums"><span id="disc-swim-done">0 Einheiten</span><span>Soll</span></div></div>
+    <div class="disc-bar-card"><div class="disc-bar-label"><span>🚴 RAD</span><span id="disc-bike-pct">—</span></div><div class="big-bar"><div class="big-bar-fill" id="disc-bike-bar" style="background:var(--bike);width:0%"></div></div><div class="disc-bar-nums"><span id="disc-bike-done">0 Einheiten</span><span>Soll</span></div></div>
+    <div class="disc-bar-card"><div class="disc-bar-label"><span>🏃 LAUFEN</span><span id="disc-run-pct">—</span></div><div class="big-bar"><div class="big-bar-fill" id="disc-run-bar" style="background:var(--run);width:0%"></div></div><div class="disc-bar-nums"><span id="disc-run-done">0 Einheiten</span><span>Soll</span></div></div>
+  </div>
+  <div class="weekly-chart">
+    <div class="chart-title">WOCHENERFÜLLUNG (%)</div>
+    <div class="chart-bars" id="chart-bars"></div>
+  </div>
+</div>
+
+</div><!-- /app -->
+
+<!-- MODAL -->
+<div class="modal-overlay" id="modal-overlay">
+  <div class="modal">
+    <button class="modal-close" onclick="closeModal()">✕</button>
+    <div id="modal-type-tag" style="font-family:'JetBrains Mono',monospace;font-size:9px;color:var(--muted);letter-spacing:.1em;margin-bottom:4px"></div>
+    <h3 id="modal-title"></h3>
+    <div class="modal-soll" id="modal-soll"></div>
+    <div class="modal-comp-info" id="modal-comp-info"></div>
+    <label>TATSÄCHLICHE DAUER (Minuten)</label>
+    <input type="number" id="inp-duration" placeholder="z. B. 45" min="0" max="360">
+    <label>INTENSITÄT / QUALITÄT ERREICHT</label>
+    <select id="inp-intensity">
+      <option value="">– wählen –</option>
+      <option value="100">✅ Voll erreicht (100%)</option>
+      <option value="90">🟢 Fast vollständig (90%)</option>
+      <option value="75">🟡 Großteils erreicht (75%)</option>
+      <option value="60">🟠 Teilweise erfüllt (60%)</option>
+      <option value="40">🔴 Wenig erreicht (40%)</option>
+      <option value="0">⛔ Nicht trainiert (0%)</option>
+    </select>
+    <label>NOTIZ (optional)</label>
+    <textarea id="inp-note" placeholder="Wie hat sich das Training angefühlt?"></textarea>
+    <div class="modal-result" id="modal-result">
+      <div class="pct" id="modal-result-pct"></div>
+      <div id="modal-result-text" style="margin-top:4px;font-size:11px"></div>
+      <div class="comp-note" id="modal-comp-note"></div>
+    </div>
+    <div class="modal-actions">
+      <button class="btn-primary" onclick="saveLog()">Speichern</button>
+      <button class="btn-danger" id="btn-delete" onclick="deleteLog()">Löschen</button>
+    </div>
+  </div>
+</div>
+
+<script>
+// ════════════════════════════════════════════
+// CONFIG
+// ════════════════════════════════════════════
+const PASSWORD    = 'Nyon2026';   // ← Hier Passwort ändern
+const SESSION_KEY = 'tri_auth_v3';
+const STORAGE_KEY = 'tri_nyon_2026_v4';
+const PLAN_START  = new Date('2026-05-05'); // Start: 5. Mai 2026
+const RACE_DATE   = new Date('2026-08-09');
+
+// ════════════════════════════════════════════
+// AUTH
+// ════════════════════════════════════════════
+function checkPw(){
+  if(document.getElementById('pw-input').value===PASSWORD){
+    sessionStorage.setItem(SESSION_KEY,'1');
+    document.getElementById('login-screen').style.display='none';
+    document.getElementById('app').style.display='block';
+    init();
+  } else {
+    document.getElementById('pw-error').classList.add('visible');
+    document.getElementById('pw-input').value='';
+  }
+}
+function logout(){sessionStorage.removeItem(SESSION_KEY);location.reload();}
+if(sessionStorage.getItem(SESSION_KEY)==='1'){
+  document.getElementById('login-screen').style.display='none';
+  document.getElementById('app').style.display='block';
+}
+
+// ════════════════════════════════════════════
+// PLAN DATA  (14 weeks, start 05.05.2026)
+// day index: 0=Mo 1=Di(Verein Lauf) 2=Mi(Verein Swim) 3=Do 4=Fr 5=Sa 6=So
+// discipline for compensation: swim/bike/run/brick
+// entlastung weeks: no compensation added
+// ════════════════════════════════════════════
+const DAYS_LBL = ['Mo','Di','Mi','Do','Fr','Sa','So'];
+
+const BASE_PLAN = [
+  // ── PHASE 1: Grundlage ──
+  {phase:'p1',num:1,dates:'5.–10. Mai',type:'Aufbau',entlastung:false,weeklyHours:'~6h',
+   days:[
+    {type:'rest',label:'Ruhe',time:''},
+    {type:'run', label:'Vereinslauf 75 Min',time:'18:45–20:00',detail:'GA1 im Verein · Lauftechnik',sollMin:75,disc:'run',verein:true},
+    {type:'swim',label:'Vereinsschwimmen 45 Min',time:'20:00–20:45',detail:'Technik: Kraul, Atemrhythmus 3er',sollMin:45,disc:'swim',verein:true},
+    {type:'bike',label:'Rad 60 Min',time:'🌅 morgens',detail:'GA1 Rundfahrt, flach',sollMin:60,disc:'bike'},
+    {type:'rest',label:'Ruhe / Yoga',time:''},
+    {type:'swim',label:'Schwimmen 1.500m',time:'🏖 Samstag',detail:'Gleichmäßiges Tempo, Züge zählen',sollMin:55,disc:'swim'},
+    {type:'run', label:'Laufen 55 Min',time:'🏖 Sonntag',detail:'Langer Dauerlauf GA1',sollMin:55,disc:'run'},
+  ]},
+  {phase:'p1',num:2,dates:'11.–17. Mai',type:'Aufbau',entlastung:false,weeklyHours:'~7h',
+   days:[
+    {type:'rest',label:'Ruhe',time:''},
+    {type:'run', label:'Vereinslauf 75 Min',time:'18:45–20:00',detail:'GA1 · Steigerungsläufe',sollMin:75,disc:'run',verein:true},
+    {type:'swim',label:'Vereinsschwimmen 45 Min',time:'20:00–20:45',detail:'4×200m · 30s Pause',sollMin:45,disc:'swim',verein:true},
+    {type:'bike',label:'Rad 75 Min',time:'🌅 morgens',detail:'GA1 + 3×5 Min GA2',sollMin:75,disc:'bike'},
+    {type:'rest',label:'Ruhe',time:''},
+    {type:'swim',label:'Schwimmen 1.800m',time:'🏖 Samstag',detail:'Kontinuierlich, gleichmäßig',sollMin:60,disc:'swim'},
+    {type:'run', label:'Laufen 65 Min',time:'🏖 Sonntag',detail:'Dauerlauf mit Fahrtspiel',sollMin:65,disc:'run'},
+  ]},
+  {phase:'p1',num:3,dates:'18.–24. Mai',type:'Aufbau',entlastung:false,weeklyHours:'~7.5h',
+   days:[
+    {type:'rest', label:'Ruhe',time:''},
+    {type:'run',  label:'Vereinslauf 75 Min',time:'18:45–20:00',detail:'Tempovariationen im Verein',sollMin:75,disc:'run',verein:true},
+    {type:'swim', label:'Vereinsschwimmen 45 Min',time:'20:00–20:45',detail:'6×100m · Technikdrills',sollMin:45,disc:'swim',verein:true},
+    {type:'bike', label:'Rad 90 Min',time:'🌙 abends Do',detail:'GA1 hügelig · Kraftausdauer',sollMin:90,disc:'bike'},
+    {type:'rest', label:'Ruhe / Mobility',time:''},
+    {type:'brick',label:'Brick 60+20 Min',time:'🏖 Samstag',detail:'Rad GA1 → sofort 20 Min Lauf',sollMin:80,disc:'brick'},
+    {type:'run',  label:'Laufen 70 Min',time:'🏖 Sonntag',detail:'Langer Dauerlauf GA1',sollMin:70,disc:'run'},
+  ]},
+  {phase:'p1',num:4,dates:'25.–31. Mai',type:'Entlastung',entlastung:true,weeklyHours:'~5h',
+   days:[
+    {type:'rest',label:'Ruhe',time:''},
+    {type:'run', label:'Vereinslauf (locker)',time:'18:45–20:00',detail:'Sehr locker · Regeneration',sollMin:75,disc:'run',verein:true},
+    {type:'swim',label:'Vereinsschwimmen (locker)',time:'20:00–20:45',detail:'Technik · kein Druck',sollMin:45,disc:'swim',verein:true},
+    {type:'bike',label:'Rad 60 Min',time:'🌙 abends Do',detail:'Locker GA1 · keine Intensität',sollMin:60,disc:'bike'},
+    {type:'rest',label:'Ruhe',time:''},
+    {type:'swim',label:'Schwimmen 1.200m',time:'🏖 Samstag',detail:'Spielerisch · Spaß',sollMin:40,disc:'swim'},
+    {type:'run', label:'Laufen 50 Min',time:'🏖 Sonntag',detail:'Ruhig · Regeneration',sollMin:50,disc:'run'},
+  ]},
+  // ── PHASE 2: Intensität ──
+  {phase:'p2',num:5,dates:'1.–7. Jun',type:'Tempo',entlastung:false,weeklyHours:'~7.5h',
+   days:[
+    {type:'rest', label:'Ruhe',time:''},
+    {type:'run',  label:'Vereinslauf + Intervalle',time:'18:45–20:00',detail:'3×8 Min @ 4:30/km im Verein',sollMin:75,disc:'run',verein:true},
+    {type:'swim', label:'Vereinsschwimmen',time:'20:00–20:45',detail:'Pace-Training @ 2:00/100m',sollMin:45,disc:'swim',verein:true},
+    {type:'bike', label:'Rad 2h',time:'🌙 abends Do',detail:'3×10 Min @ 35–37 km/h',sollMin:120,disc:'bike'},
+    {type:'rest', label:'Ruhe',time:''},
+    {type:'brick',label:'Brick 75+25 Min',time:'🏖 Samstag',detail:'Rad zügig → 25 Min Lauf @ 4:40',sollMin:100,disc:'brick'},
+    {type:'run',  label:'Laufen 80 Min',time:'🏖 Sonntag',detail:'Langer Dauerlauf GA1',sollMin:80,disc:'run'},
+  ]},
+  {phase:'p2',num:6,dates:'8.–14. Jun',type:'Tempo',entlastung:false,weeklyHours:'~8h',
+   days:[
+    {type:'rest',label:'Ruhe',time:''},
+    {type:'run', label:'Vereinslauf Tempo',time:'18:45–20:00',detail:'Tempodauerlauf 20 Min @ 4:30/km',sollMin:75,disc:'run',verein:true},
+    {type:'swim',label:'Vereinsschwimmen',time:'20:00–20:45',detail:'Intervalle @ Ziel-Pace',sollMin:45,disc:'swim',verein:true},
+    {type:'bike',label:'Rad 2h 15 Min',time:'🌙 abends Do',detail:'4×12 Min @ 35 km/h',sollMin:135,disc:'bike'},
+    {type:'rest',label:'Ruhe / Yoga',time:''},
+    {type:'swim',label:'Schwimmen 2.000m OW',time:'🏖 Samstag',detail:'Open Water · Orientierungsschwimmen',sollMin:65,disc:'swim'},
+    {type:'run', label:'Laufen 85 Min',time:'🏖 Sonntag',detail:'Letzten 15 Min @ 4:45/km',sollMin:85,disc:'run'},
+  ]},
+  {phase:'p2',num:7,dates:'15.–21. Jun',type:'Aufbau',entlastung:false,weeklyHours:'~8.5h',
+   days:[
+    {type:'rest', label:'Ruhe',time:''},
+    {type:'run',  label:'Vereinslauf',time:'18:45–20:00',detail:'5×1 km @ 4:20/km · 90s Pause',sollMin:75,disc:'run',verein:true},
+    {type:'swim', label:'Vereinsschwimmen',time:'20:00–20:45',detail:'6×100m · Race Pace',sollMin:45,disc:'swim',verein:true},
+    {type:'bike', label:'Rad 2h 30 Min',time:'🌙 abends Do',detail:'40 km Simulation @ 34–36 km/h',sollMin:150,disc:'bike'},
+    {type:'rest', label:'Ruhe',time:''},
+    {type:'brick',label:'Brick 80+30 Min',time:'🏖 Samstag',detail:'40 km Rad → 30 Min @ 4:35/km',sollMin:110,disc:'brick'},
+    {type:'run',  label:'Laufen 90 Min',time:'🏖 Sonntag',detail:'Langer Dauerlauf',sollMin:90,disc:'run'},
+  ]},
+  {phase:'p2',num:8,dates:'22.–28. Jun',type:'Aufbau',entlastung:false,weeklyHours:'~8.5h',
+   days:[
+    {type:'rest',label:'Ruhe',time:''},
+    {type:'run', label:'Vereinslauf',time:'18:45–20:00',detail:'Tempodauerlauf 25 Min @ 4:30/km',sollMin:75,disc:'run',verein:true},
+    {type:'swim',label:'Vereinsschwimmen',time:'20:00–20:45',detail:'⏱ 1.500m Testrennen im Becken!',sollMin:45,disc:'swim',verein:true},
+    {type:'bike',label:'Rad 2h 30 Min',time:'🌙 abends Do',detail:'Hügelig + 3×8 Min GA2',sollMin:150,disc:'bike'},
+    {type:'rest',label:'Ruhe',time:''},
+    {type:'swim',label:'Schwimmen 2.500m OW',time:'🏖 Samstag',detail:'Open Water · Neopren testen',sollMin:70,disc:'swim'},
+    {type:'run', label:'Laufen 90 Min',time:'🏖 Sonntag',detail:'Progressiver Dauerlauf GA1→GA2',sollMin:90,disc:'run'},
+  ]},
+  {phase:'p2',num:9,dates:'29. Jun–5. Jul',type:'Entlastung',entlastung:true,weeklyHours:'~5h',
+   days:[
+    {type:'rest',label:'Ruhe',time:''},
+    {type:'run', label:'Vereinslauf (locker)',time:'18:45–20:00',detail:'Sehr locker GA1',sollMin:75,disc:'run',verein:true},
+    {type:'swim',label:'Vereinsschwimmen (locker)',time:'20:00–20:45',detail:'Locker · Technikfokus',sollMin:45,disc:'swim',verein:true},
+    {type:'bike',label:'Rad 75 Min',time:'🌙 abends Do',detail:'Locker · keine Intensität',sollMin:75,disc:'bike'},
+    {type:'rest',label:'Ruhe',time:''},
+    {type:'swim',label:'Schwimmen 1.500m',time:'🏖 Samstag',detail:'Locker + 4×50m schnell',sollMin:45,disc:'swim'},
+    {type:'run', label:'Laufen 55 Min',time:'🏖 Sonntag',detail:'GA1 Regeneration',sollMin:55,disc:'run'},
+  ]},
+  // ── PHASE 3: Wettkampfspezifisch ──
+  {phase:'p3',num:10,dates:'6.–12. Jul',type:'Spezifisch',entlastung:false,weeklyHours:'~8h',
+   days:[
+    {type:'rest', label:'Ruhe',time:''},
+    {type:'run',  label:'Vereinslauf Race Pace',time:'18:45–20:00',detail:'6×1 km @ 4:20/km · 90s Pause',sollMin:75,disc:'run',verein:true},
+    {type:'swim', label:'Vereinsschwimmen',time:'20:00–20:45',detail:'8×100m @ 1:55/100m · 15s',sollMin:45,disc:'swim',verein:true},
+    {type:'bike', label:'Rad 2h',time:'🌙 abends Do',detail:'40 km Race Pace @ 35 km/h',sollMin:120,disc:'bike'},
+    {type:'rest', label:'Ruhe / Stretching',time:''},
+    {type:'brick',label:'Brick 40km+10km',time:'🏖 Samstag',detail:'Race Pace Rad → 10 km @ 4:35',sollMin:150,disc:'brick'},
+    {type:'swim', label:'OW 2.000m',time:'🏖 Sonntag',detail:'Start · Orientierung · Drafting',sollMin:65,disc:'swim'},
+  ]},
+  {phase:'p3',num:11,dates:'13.–19. Jul',type:'Spezifisch',entlastung:false,weeklyHours:'~8.5h',
+   days:[
+    {type:'rest', label:'Ruhe',time:''},
+    {type:'run',  label:'Vereinslauf',time:'18:45–20:00',detail:'30 Min @ 4:30/km Tempodauerlauf',sollMin:75,disc:'run',verein:true},
+    {type:'swim', label:'Vereinsschwimmen',time:'20:00–20:45',detail:'Neopren · 2×750m Race Pace',sollMin:45,disc:'swim',verein:true},
+    {type:'bike', label:'Rad 2h',time:'🌙 abends Do',detail:'Hügelig + 35 km/h flache Passagen',sollMin:120,disc:'bike'},
+    {type:'rest', label:'Ruhe',time:''},
+    {type:'brick',label:'🔥 VOLLSIMULATION',time:'🏖 Samstag',detail:'1,5 km Swim + 40 km Rad + 5 km Lauf',sollMin:180,disc:'brick'},
+    {type:'run',  label:'Laufen 70 Min',time:'🏖 Sonntag',detail:'GA1 regenerativ · locker',sollMin:70,disc:'run'},
+  ]},
+  {phase:'p3',num:12,dates:'20.–26. Jul',type:'Feinschliff',entlastung:false,weeklyHours:'~7h',
+   days:[
+    {type:'rest', label:'Ruhe',time:''},
+    {type:'run',  label:'Vereinslauf',time:'18:45–20:00',detail:'4×1 km @ 4:25/km',sollMin:75,disc:'run',verein:true},
+    {type:'swim', label:'Vereinsschwimmen',time:'20:00–20:45',detail:'4×200m @ Race Pace · 20s',sollMin:45,disc:'swim',verein:true},
+    {type:'bike', label:'Rad 90 Min',time:'🌙 abends Do',detail:'Race Pace-Blöcke · Strecke erkunden',sollMin:90,disc:'bike'},
+    {type:'rest', label:'Ruhe',time:''},
+    {type:'brick',label:'Brick 30+20 Min',time:'🏖 Samstag',detail:'Race Pace Rad → 4:30/km Lauf',sollMin:50,disc:'brick'},
+    {type:'swim', label:'OW 1.500m · Zieltest',time:'🏖 Sonntag',detail:'⏱ Unter 28 Min?',sollMin:50,disc:'swim'},
+  ]},
+  {phase:'p3',num:13,dates:'27. Jul–2. Aug',type:'Tapering',entlastung:true,weeklyHours:'~5h',
+   days:[
+    {type:'rest',label:'Ruhe',time:''},
+    {type:'run', label:'Vereinslauf (locker)',time:'18:45–20:00',detail:'Sehr locker · Beine frisch halten',sollMin:75,disc:'run',verein:true},
+    {type:'swim',label:'Vereinsschwimmen (locker)',time:'20:00–20:45',detail:'Locker + 4×50m schnell',sollMin:45,disc:'swim',verein:true},
+    {type:'bike',label:'Rad 60 Min',time:'🌙 abends Do',detail:'Locker · frische Beine halten',sollMin:60,disc:'bike'},
+    {type:'rest',label:'Ruhe',time:''},
+    {type:'swim',label:'Schwimmen 1.500m',time:'🏖 Samstag',detail:'Sehr locker · Spaß',sollMin:45,disc:'swim'},
+    {type:'run', label:'Laufen 40 Min',time:'🏖 Sonntag',detail:'Locker GA1 · frisch bleiben',sollMin:40,disc:'run'},
+  ]},
+  // ── RENNWOCHE ──
+  {phase:'p4',num:14,dates:'3.–9. Aug',type:'RACE WEEK',entlastung:true,isRace:true,weeklyHours:'~2h + Wettkampf',
+   days:[
+    {type:'rest',label:'Ruhe',time:''},
+    {type:'run', label:'Vereinslauf (kurz)',time:'18:45–20:00',detail:'30 Min locker · 4×100m Strides',sollMin:30,disc:'run',verein:true},
+    {type:'swim',label:'Vereinsschwimmen',time:'20:00–20:45',detail:'Locker · 4×50m @ Race Pace',sollMin:35,disc:'swim',verein:true},
+    {type:'bike',label:'Rad 30 Min',time:'🌅 morgens',detail:'Sehr locker · Beine öffnen',sollMin:30,disc:'bike'},
+    {type:'easy',label:'Anreise Nyon',time:'🚗 Freitag',detail:'Check-in · Strecke besichtigen'},
+    {type:'easy',label:'Check-In + Einschwimmen',time:'🏁 Samstag',detail:'15 Min Neopren testen · früh schlafen'},
+    {type:'race',label:'🏁 WETTKAMPF NYON',time:'',detail:'09. August 2026 · Alles geben!',sollMin:135,disc:'run'},
+  ]},
+];
+
+// ════════════════════════════════════════════
+// STORAGE
+// ════════════════════════════════════════════
+function loadLogs(){try{return JSON.parse(localStorage.getItem(STORAGE_KEY))||{};}catch{return{};}}
+function saveLogs(l){localStorage.setItem(STORAGE_KEY,JSON.stringify(l));}
+function logKey(w,d){return `w${w}_d${d}`;}
+
+// ════════════════════════════════════════════
+// COMPENSATION ENGINE
+// Scans all logged sessions with pct < 100 on non-entlastung weeks.
+// For each deficit, distributes +sollMin*deficit% evenly across the
+// next 2 sessions of the same discipline that are not yet logged
+// and not in an entlastung week.
+// Returns: compensations = { 'w3_d5': { extraMin:12, reason:'Kompensation Wo.1 Schwimmen' } }
+// ════════════════════════════════════════════
+function calcPct(log){
+  if(!log)return null;
+  const dp=log.sollMin?Math.min(100,Math.round(log.duration/log.sollMin*100)):100;
+  const ip=parseInt(log.intensity)||0;
+  return Math.round((dp+ip)/2);
+}
+function barColor(p){return p>=80?'var(--ok)':p>=50?'var(--warn)':'var(--bad)';}
+function badgeClass(p){return p>=80?'badge-ok':p>=50?'badge-warn':'badge-bad';}
+
+function computeCompensations(logs){
+  const comp = {}; // key -> {extraMin, reasons:[]}
+
+  // Build flat ordered list of all trainable sessions
+  const allSessions = [];
+  BASE_PLAN.forEach(w => {
+    w.days.forEach((s,dIdx) => {
+      if(s.type==='rest'||s.type==='easy'||!s.disc)return;
+      allSessions.push({wNum:w.num, dIdx, s, week:w});
+    });
+  });
+
+  // For each logged session with deficit on a non-entlastung week
+  allSessions.forEach(({wNum,dIdx,s,week},i) => {
+    if(week.entlastung)return; // never compensate from entlastung
+    const key=logKey(wNum,dIdx);
+    const log=logs[key];
+    if(!log)return;
+    const pct=calcPct(log);
+    if(pct>=95)return; // close enough, no compensation needed
+    const deficit=1-(pct/100); // 0..1
+    if(deficit<=0)return;
+    const missingMin=Math.round((s.sollMin||0)*deficit);
+    if(missingMin<3)return; // ignore tiny deficits
+
+    // extra per target session (split across 2)
+    const extraPerSession=Math.round(missingMin/2);
+    if(extraPerSession<2)return;
+
+    // Find next 2 sessions of same disc that are: future, not logged, not entlastung
+    const disc=s.disc==='brick'?'bike':s.disc; // brick deficits compensate on bike+run
+    let found=0;
+    for(let j=i+1;j<allSessions.length&&found<2;j++){
+      const t=allSessions[j];
+      if(t.week.entlastung)continue;
+      if(t.s.disc!==disc&&!(s.disc==='brick'&&(t.s.disc==='bike'||t.s.disc==='run')))continue;
+      const tk=logKey(t.wNum,t.dIdx);
+      if(logs[tk])continue; // already done
+      if(!comp[tk])comp[tk]={extraMin:0,reasons:[]};
+      comp[tk].extraMin+=extraPerSession;
+      comp[tk].reasons.push(`+${extraPerSession} Min (Ausgleich Wo.${wNum} ${disc==='swim'?'Schwimmen':disc==='bike'?'Rad':'Laufen'})`);
+      found++;
+    }
+  });
+  return comp;
+}
+
+// ════════════════════════════════════════════
+// RENDER
+// ════════════════════════════════════════════
+function renderSession(s, wNum, dIdx, logs, comp){
+  const interactive = s.type!=='rest'&&s.type!=='easy';
+  const key = logKey(wNum,dIdx);
+  const log = logs[key];
+  const pct = log?calcPct(log):null;
+  const compData = comp[key];
+  const typeLabels={swim:'SCHWIMMEN',bike:'RAD',run:'LAUFEN',brick:'BRICK',rest:'RUHE',race:'WETTKAMPF',easy:'INFO'};
+  const badge = pct!==null?`<div class="sc-log-badge ${badgeClass(pct)}">${pct}%</div>`:'';
+  const click = interactive?`onclick="openModal(${wNum},${dIdx})"`:'';
+  const vereinTag = s.verein?`<div class="sc-verein-tag">🏟 Verein</div>`:'';
+  const compTag = compData?`<div class="sc-comp-tag">▲ +${compData.extraMin} Min</div>`:'';
+  const compClass = compData?' sc-compensated':'';
+  return `<div class="sc sc-${s.type}${log?' logged':''}${compClass}" ${click}>
+    ${badge}
+    <div class="sc-type">${typeLabels[s.type]||''}</div>
+    <div class="sc-main">${s.label}</div>
+    ${s.detail?`<div class="sc-detail">${s.detail}</div>`:''}
+    ${vereinTag}${compTag}
+  </div>`;
+}
+
+function weekAvg(w,logs){
+  const sess=w.days.map((s,i)=>({s,i})).filter(({s})=>s.type!=='rest'&&s.type!=='easy');
+  const done=sess.filter(({i})=>!!logs[logKey(w.num,i)]);
+  if(!done.length)return null;
+  return Math.round(done.reduce((a,{i})=>a+(calcPct(logs[logKey(w.num,i)])||0),0)/done.length);
+}
+
+function hasCompensation(w, comp){
+  return w.days.some((_,i)=>!!comp[logKey(w.num,i)]);
+}
+
+function renderWeek(w, logs, comp){
+  const extra = w.isRace?'raceweek':w.entlastung?'entlastung':hasCompensation(w,comp)?'future-adjusted':'';
+  const tc={swim:'background:rgba(56,189,248,.15);color:var(--swim)',bike:'background:rgba(74,222,128,.15);color:var(--bike)',
+            run:'background:rgba(251,146,60,.15);color:var(--run)',brick:'background:rgba(192,132,252,.15);color:var(--brick)',
+            race:'background:rgba(244,63,94,.15);color:var(--race)'};
+  const icons={swim:'🏊',bike:'🚴',run:'🏃',brick:'🔁',race:'🏁'};
+  const counts={};
+  w.days.forEach(d=>{if(d.type!=='rest'&&d.type!=='easy')counts[d.type]=(counts[d.type]||0)+1;});
+  const pills=Object.entries(counts).map(([t,c])=>`<span class="mini-pill" style="${tc[t]||''}">${icons[t]||''} ${c}×</span>`).join('');
+  const pct=weekAvg(w,logs);
+  const bc=pct===null?'#333':barColor(pct);
+  const adjustedTag=hasCompensation(w,comp)?`<span class="mini-pill" style="background:rgba(167,139,250,.12);color:var(--comp)">▲ angepasst</span>`:'';
+  const progress=`<div class="wh-progress">
+    <div class="wh-pct" style="color:${bc}">${pct!==null?pct+'%':'—'}</div>
+    <div class="wh-bar"><div class="wh-bar-fill" style="width:${pct||0}%;background:${bc}"></div></div>
+  </div>`;
+  const days=DAYS_LBL.map((d,i)=>`<div class="day-col">
+    <div class="day-label">${d}</div>
+    <div class="day-time">${w.days[i].time||''}</div>
+    ${renderSession(w.days[i],w.num,i,logs,comp)}
+  </div>`).join('');
+  const htag=w.weeklyHours?`<span style="font-family:'JetBrains Mono',monospace;font-size:9px;color:var(--muted);margin-left:5px">⏱ ${w.weeklyHours}</span>`:'';
+  return `<div class="week-card ${extra}" id="week-${w.num}">
+    <div class="week-header" onclick="toggleWeek(${w.num})">
+      <div class="wh-num">${w.num}</div>
+      <div class="wh-meta">
+        <div class="wh-dates">${w.dates}</div>
+        <div class="wh-type">${w.type}${htag}</div>
+      </div>
+      <div class="wh-pills">${pills}${adjustedTag}</div>
+      ${progress}
+      <div class="toggle-icon">▼</div>
+    </div>
+    <div class="week-body">${days}</div>
+  </div>`;
+}
+
+function renderAll(){
+  const logs=loadLogs();
+  const comp=computeCompensations(logs);
+  ['p1','p2','p3','p4'].forEach(p=>{
+    BASE_PLAN.filter(w=>w.phase===p).forEach(w=>{
+      document.getElementById(`grid-${p}`).innerHTML=
+        BASE_PLAN.filter(w=>w.phase===p).map(w=>renderWeek(w,logs,comp)).join('');
+    });
+  });
+  updateCompBanner(comp);
+  updateOverall(logs);
+  if(document.getElementById('tab-stats').classList.contains('visible'))updateStats(logs,comp);
+}
+
+function updateCompBanner(comp){
+  const keys=Object.keys(comp);
+  const banner=document.getElementById('comp-banner');
+  const txt=document.getElementById('comp-banner-text');
+  if(!keys.length){banner.classList.remove('visible');return;}
+  const totalExtra=keys.reduce((a,k)=>a+comp[k].extraMin,0);
+  txt.textContent=`${keys.length} Einheit(en) wurden um insgesamt +${totalExtra} Min erweitert um fehlende Trainingsbelastung auszugleichen. Angepasste Einheiten sind mit ▲ markiert.`;
+  banner.classList.add('visible');
+}
+
+// ════════════════════════════════════════════
+// MODAL
+// ════════════════════════════════════════════
+let curW=null,curD=null;
+function openModal(wNum,dIdx){
+  const w=BASE_PLAN.find(x=>x.num===wNum);
+  const s=w.days[dIdx];
+  if(!s||s.type==='rest'||s.type==='easy')return;
+  curW=wNum;curD=dIdx;
+  const logs=loadLogs();
+  const comp=computeCompensations(logs);
+  const log=logs[logKey(wNum,dIdx)];
+  const compData=comp[logKey(wNum,dIdx)];
+  const typeTag={swim:'🏊 SCHWIMMEN',bike:'🚴 RAD',run:'🏃 LAUFEN',brick:'🔁 BRICK',race:'🏁 WETTKAMPF'};
+  document.getElementById('modal-type-tag').textContent=(typeTag[s.type]||'')+(s.verein?' · 🏟 VEREIN':'');
+  document.getElementById('modal-title').textContent=s.label;
+  const effMin=(s.sollMin||0)+(compData?compData.extraMin:0);
+  document.getElementById('modal-soll').innerHTML=
+    `SOLL-DAUER: <strong>${effMin} Min</strong>${compData?` <span style="color:var(--comp)">(+${compData.extraMin} Kompensation)</span>`:''}`+
+    (s.time?`<br>ZEIT: <strong>${s.time}</strong>`:'')+
+    (s.detail?`<br><span style="opacity:.6">${s.detail}</span>`:'')+
+    `<br><span style="opacity:.4">Woche ${wNum} · ${w.dates}</span>`;
+  const ci=document.getElementById('modal-comp-info');
+  if(compData){
+    ci.innerHTML='⚡ ANGEPASSTE EINHEIT<br>'+compData.reasons.join('<br>');
+    ci.classList.add('visible');
+  } else {
+    ci.classList.remove('visible');
+  }
+  // Store effective sollMin for calc
+  document.getElementById('modal-overlay').dataset.effMin=effMin;
+  document.getElementById('inp-duration').value=log?log.duration:'';
+  document.getElementById('inp-intensity').value=log?log.intensity:'';
+  document.getElementById('inp-note').value=log?(log.note||''):'';
+  document.getElementById('btn-delete').classList.toggle('visible',!!log);
+  document.getElementById('modal-result').style.display='none';
+  document.getElementById('modal-overlay').classList.add('open');
+}
+function closeModal(){document.getElementById('modal-overlay').classList.remove('open');curW=null;curD=null;}
+function saveLog(){
+  const dur=parseInt(document.getElementById('inp-duration').value);
+  const int=document.getElementById('inp-intensity').value;
+  if(!dur||!int){alert('Bitte Dauer und Intensität ausfüllen.');return;}
+  const effMin=parseInt(document.getElementById('modal-overlay').dataset.effMin)||0;
+  const w=BASE_PLAN.find(x=>x.num===curW);
+  const s=w.days[curD];
+  const log={duration:dur,intensity:int,note:document.getElementById('inp-note').value,sollMin:effMin||s.sollMin};
+  const pct=calcPct(log);
+  const logs=loadLogs();
+  logs[logKey(curW,curD)]=log;
+  saveLogs(logs);
+  // Check if new deficits are created
+  const newComp=computeCompensations(logs);
+  const compKey=logKey(curW,curD);
+  // any future compensations triggered by THIS save?
+  const triggered=Object.keys(newComp).filter(k=>newComp[k].reasons.some(r=>r.includes(`Wo.${curW}`)));
+  const res=document.getElementById('modal-result');
+  res.style.display='block';
+  res.className=`modal-result ${pct>=80?'ok':pct>=50?'warn':'bad'}`;
+  document.getElementById('modal-result-pct').textContent=pct+'%';
+  document.getElementById('modal-result-text').textContent=
+    pct>=90?'🔥 Ausgezeichnet! Ziel voll erreicht.':
+    pct>=75?'✅ Gut gemacht! Sehr solide Einheit.':
+    pct>=50?'🟡 Teilweise erfüllt – Plan wird angepasst.':
+    '🔴 Schwierige Einheit – Fehlvolumen wird verteilt.';
+  const cn=document.getElementById('modal-comp-note');
+  if(triggered.length&&pct<95){
+    cn.textContent=`⚡ ${triggered.length} kommende Einheit(en) wurden um +${triggered.reduce((a,k)=>a+newComp[k].extraMin,0)} Min angepasst.`;
+    cn.classList.add('visible');
+  } else {
+    cn.classList.remove('visible');
+  }
+  document.getElementById('btn-delete').classList.add('visible');
+  renderAll();
+}
+function deleteLog(){
+  const logs=loadLogs();
+  delete logs[logKey(curW,curD)];
+  saveLogs(logs);
+  closeModal();
+  renderAll();
+}
+
+// ════════════════════════════════════════════
+// STATS
+// ════════════════════════════════════════════
+function updateOverall(logs){
+  const all=[];
+  BASE_PLAN.forEach(w=>w.days.forEach((s,i)=>{
+    if(s.type==='rest'||s.type==='easy')return;
+    const log=logs[logKey(w.num,i)];
+    if(log)all.push(calcPct(log));
+  }));
+  const avg=all.length?Math.round(all.reduce((a,b)=>a+b,0)/all.length):null;
+  const el=document.getElementById('overall-pct-val');
+  el.textContent=avg!==null?avg+'%':'—';
+  el.style.color=avg===null?'#555':barColor(avg);
+}
+function updateStats(logs,comp){
+  if(!comp)comp=computeCompensations(logs);
+  const all=[];const disc={swim:[],bike:[],run:[]};
+  BASE_PLAN.forEach(w=>w.days.forEach((s,i)=>{
+    if(s.type==='rest'||s.type==='easy')return;
+    const log=logs[logKey(w.num,i)];
+    const e={label:`W${w.num} ${s.label.slice(0,16)}`,type:s.type,logged:!!log,pct:log?calcPct(log):null};
+    all.push(e);
+    const d=s.disc==='brick'?'bike':s.disc;
+    if(disc[d])disc[d].push(e);
+  }));
+  const logged=all.filter(x=>x.logged);
+  document.getElementById('stat-done').textContent=logged.length;
+  document.getElementById('stat-total').textContent=all.length;
+  document.getElementById('stat-comp').textContent=Object.keys(comp).length;
+  if(logged.length){
+    const avg=Math.round(logged.reduce((s,x)=>s+x.pct,0)/logged.length);
+    document.getElementById('stat-avg').textContent=avg+'%';
+    const best=logged.reduce((a,b)=>a.pct>b.pct?a:b);
+    document.getElementById('stat-best').textContent=best.pct+'%';
+    document.getElementById('stat-best-label').textContent=best.label;
+  }
+  ['swim','bike','run'].forEach(d=>{
+    const total=disc[d].length;const done=disc[d].filter(x=>x.logged);
+    const avg=done.length?Math.round(done.reduce((s,x)=>s+x.pct,0)/done.length):0;
+    document.getElementById(`disc-${d}-pct`).textContent=avg?avg+'% Ø':'—';
+    document.getElementById(`disc-${d}-bar`).style.width=avg+'%';
+    document.getElementById(`disc-${d}-done`).textContent=`${done.length}/${total} Einheiten`;
+  });
+  const chartEl=document.getElementById('chart-bars');const maxH=70;
+  chartEl.innerHTML=BASE_PLAN.map(w=>{
+    const sess=w.days.map((s,i)=>({s,i})).filter(({s})=>s.type!=='rest'&&s.type!=='easy');
+    const done=sess.filter(({i})=>logs[logKey(w.num,i)]);
+    if(!done.length)return `<div class="chart-col"><div class="chart-bar-wrap"><div class="chart-bar" style="height:2px;background:#2a2a2a;width:100%"></div></div><div class="chart-label">${w.num}</div></div>`;
+    const avg=Math.round(done.reduce((s,{i})=>s+(calcPct(logs[logKey(w.num,i)])||0),0)/done.length);
+    const h=Math.round(avg/100*maxH);
+    return `<div class="chart-col"><div class="chart-bar-wrap"><div class="chart-bar" style="height:${h}px;background:${barColor(avg)};width:100%" title="Wo.${w.num}: ${avg}%"></div></div><div class="chart-label">${w.num}</div></div>`;
+  }).join('');
+}
+
+// ════════════════════════════════════════════
+// NAV
+// ════════════════════════════════════════════
+function toggleWeek(num){
+  const card=document.getElementById(`week-${num}`);
+  const body=card.querySelector('.week-body');
+  const open=card.classList.toggle('open');
+  body.style.display=open?'grid':'none';
+}
+function switchTab(tab,phase,btn){
+  document.querySelectorAll('.nav-btn').forEach(b=>b.classList.remove('active'));
+  btn.classList.add('active');
+  document.getElementById('tab-plan').style.display=tab==='plan'?'block':'none';
+  document.getElementById('tab-stats').classList.toggle('visible',tab==='stats');
+  if(tab==='plan'){
+    document.querySelectorAll('.phase-section').forEach(s=>s.classList.remove('visible'));
+    if(phase==='all')document.querySelectorAll('.phase-section').forEach(s=>s.classList.add('visible'));
+    else document.getElementById(phase)?.classList.add('visible');
+  }
+  if(tab==='stats')updateStats(loadLogs());
+}
+function openCurrentWeek(){
+  const diff=Math.floor((new Date()-PLAN_START)/(7*24*3600*1000));
+  const num=Math.max(1,Math.min(14,diff+1));
+  const card=document.getElementById(`week-${num}`);
+  if(card){
+    card.classList.add('open');
+    card.querySelector('.week-body').style.display='grid';
+    setTimeout(()=>card.scrollIntoView({behavior:'smooth',block:'center'}),200);
+  }
+}
+function updateCountdown(){
+  const d=Math.ceil((RACE_DATE-new Date())/(1000*60*60*24));
+  document.getElementById('daycount').textContent=d>0?d:'🏁';
+}
+document.getElementById('modal-overlay').addEventListener('click',e=>{
+  if(e.target===e.currentTarget)closeModal();
+});
+
+function init(){
+  updateCountdown();
+  renderAll();
+  openCurrentWeek();
+}
+if(sessionStorage.getItem(SESSION_KEY)==='1')init();
+</script>
+</body>
+</html>
